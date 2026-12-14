@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestion</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f4c81">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gestion">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%;background:#0f4c81;color:#fff;font:16px/1.4 system-ui,sans-serif}
+#splash{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#splash img{width:112px;height:112px}
+#msg{opacity:.85}
+button{font:inherit;padding:12px 22px;border-radius:12px;border:0;background:#22c55e;color:#fff}
+</style>
+</head>
+<body>
+<div id="splash"><img src="icon-192.png" alt=""><div id="msg">Chargement…</div></div>
+<script>
+// Appli Gestion : charge l'outil de loca-ebike.com/gestion (même code, mêmes données)
+(function(){
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+  var SRC = 'https://script.google.com/macros/s/AKfycbxIGGGuTiAHlYY7jhyeC_2_FL9ceh0G4mB_9CtgoCYSe6dULMhsCFNaNriJyq1HSO50/exec?app=gestion';
+  var TETE = '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f4c81"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">';
+  function afficher(code){
+    code = code.replace('</head>', TETE + '</head>');
+    document.open(); document.write(code); document.close();
+  }
+  function cache(){ try { return localStorage.getItem('gestion-code'); } catch(e){ return null; } }
+  function echec(){
+    var c = cache();
+    if (c) return afficher(c);
+    document.getElementById('msg').innerHTML = 'Pas de connexion internet.<br><br><button onclick="location.reload()">Réessayer</button>';
+  }
+  fetch(SRC, {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+    if (!t || t.indexOf('<html') === -1) return echec();
+    try { localStorage.setItem('gestion-code', t); } catch(e){}
+    afficher(t);
+  }).catch(echec);
+})();
+</script>
+</body>
+</html>
